@@ -1,0 +1,15 @@
+image: python:3.12-slim
+
+before_script:
+  - pip install --no-cache-dir -r requirements.txt
+
+stages:
+  - test
+
+unit-test:
+  stage: test
+  script:
+    - python -m pytest tests/ -v
+  artifacts:
+    reports:
+      junit: report.xml
