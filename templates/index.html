@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>Coding Agent</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Coding Agent</h1>
+        <div id="messages" class="messages"></div>
+        <div class="input-area">
+            <input type="text" id="user-input" placeholder="输入你的指令..." />
+            <button onclick="sendMessage()">发送</button>
+        </div>
+        <p style="margin-top:10px"><a href="/settings">设置 API Key</a></p>
+    </div>
+    <script>
+        async function sendMessage() {
+            const input = document.getElementById("user-input");
+            const msg = input.value.trim();
+            if (!msg) return;
+            addMessage("user", msg);
+            input.value = "";
+            const res = await fetch("/api/chat", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({message: msg}),
+            });
+            const data = await res.json();
+            const last = data.messages[data.messages.length - 1];
+            addMessage("assistant", last?.content || "完成");
+            if (data.status === "stopped") {
+                addMessage("system", "已到达 5 轮上限，任务暂停");
+            }
+        }
+        function addMessage(role, content) {
+            const div = document.getElementById("messages");
+            const el = document.createElement("div");
+            el.className = `message ${role}`;
+            el.textContent = `[${role}] ${content}`;
+            div.appendChild(el);
+            div.scrollTop = div.scrollHeight;
+        }
+    </script>
+</body>
+</html>

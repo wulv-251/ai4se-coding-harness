@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>设置 - Coding Agent</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>设置</h1>
+        <div>
+            <label>API Key 状态：</label>
+            <span id="key-status">检查中...</span>
+        </div>
+        <form id="key-form" style="margin-top:20px">
+            <input type="password" id="api-key" placeholder="输入 DeepSeek API Key" />
+            <button type="submit">保存</button>
+        </form>
+        <button onclick="clearKey()" style="margin-top:10px;background:#d33">清除 Key</button>
+        <p style="margin-top:20px"><a href="/">返回对话</a></p>
+    </div>
+    <script>
+        async function checkStatus() {
+            const res = await fetch("/api/key/status");
+            const data = await res.json();
+            document.getElementById("key-status").textContent =
+                data.configured ? "已配置" : "未配置";
+        }
+        checkStatus();
+        document.getElementById("key-form").onsubmit = async (e) => {
+            e.preventDefault();
+            const key = document.getElementById("api-key").value;
+            await fetch("/api/key", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({api_key: key})});
+            alert("已保存");
+            checkStatus();
+        };
+        async function clearKey() {
+            if (!confirm("确定清除 Key？")) return;
+            await fetch("/api/key", {method: "DELETE"});
+            alert("已清除");
+            checkStatus();
+        }
+    </script>
+</body>
+</html>
